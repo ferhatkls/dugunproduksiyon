@@ -29,7 +29,7 @@ export default function RootLayout({
         <CinematicParticleCanvas />
         <MouseSpotlight />
         <Header />
-        <main className="flex-grow pt-0 relative z-10">{children}</main>
+        <main className="flex-grow pt-0 relative">{children}</main>
         <Footer />
       </body>
     </html>

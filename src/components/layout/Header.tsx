@@ -27,6 +27,18 @@ export function Header() {
     setIsMobileMenuOpen(false);
   }, [pathname]);
 
+  // Lock body scroll when mobile menu is open to prevent background clash
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
+
   const handleBookDateClick = (e: React.MouseEvent) => {
     if (pathname === "/iletisim") {
       e.preventDefault();
@@ -43,10 +55,12 @@ export function Header() {
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-out",
-          isScrolled
-            ? "bg-surface-canvas/95 backdrop-blur-2xl border-b border-border-hairline shadow-[0_10px_30px_rgba(0,0,0,0.8)] py-4 sm:py-5"
-            : "bg-gradient-to-b from-surface-canvas/90 via-surface-canvas/40 to-transparent backdrop-blur-[2px] py-6 sm:py-8"
+          "fixed top-0 left-0 right-0 transition-all duration-500 ease-out",
+          isMobileMenuOpen
+            ? "z-[1000] bg-[#0B0C0E] border-b border-border-hairline py-4 sm:py-5"
+            : isScrolled
+            ? "z-50 bg-surface-canvas/95 backdrop-blur-2xl border-b border-border-hairline shadow-[0_10px_30px_rgba(0,0,0,0.8)] py-4 sm:py-5"
+            : "z-50 bg-gradient-to-b from-surface-canvas/90 via-surface-canvas/40 to-transparent backdrop-blur-[2px] py-6 sm:py-8"
         )}
       >
         <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 md:px-16 lg:px-20 flex items-center justify-between">
@@ -129,19 +143,20 @@ export function Header() {
 
       {/* Luxury Fullscreen Mobile & Tablet Menu */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 xl:hidden bg-surface-canvas/98 backdrop-blur-3xl flex flex-col justify-between pt-32 pb-12 px-8 sm:px-16 overflow-y-auto border-b border-border-hairline">
-          <div className="space-y-8 max-w-xl">
+        <div className="fixed inset-0 z-[999] xl:hidden bg-[#0B0C0E] flex flex-col justify-between pt-28 pb-10 px-6 sm:px-12 overflow-y-auto">
+          <div className="space-y-6 max-w-xl">
             <span className="font-sans text-[10px] uppercase tracking-[0.32em] text-primary block font-medium">
               Menü & Navigasyon
             </span>
-            <nav className="flex flex-col space-y-5">
+            <nav className="flex flex-col space-y-4">
               {mainNavItems.map((item, idx) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="group flex items-center justify-between py-3 border-b border-border-hairline/60"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="group flex items-center justify-between py-2.5 border-b border-border-hairline/60"
                 >
-                  <span className="font-serif text-3xl sm:text-4xl text-text-pure group-hover:text-primary transition-colors">
+                  <span className="font-serif text-2xl sm:text-3xl text-text-pure group-hover:text-primary transition-colors">
                     {item.title}
                   </span>
                   <div className="flex items-center gap-3">
@@ -154,14 +169,14 @@ export function Header() {
               ))}
             </nav>
 
-            <div className="pt-8">
+            <div className="pt-4">
               <Link
                 href="/iletisim#rezervasyon-formu"
                 onClick={(e) => {
                   setIsMobileMenuOpen(false);
                   handleBookDateClick(e);
                 }}
-                className="w-full inline-flex items-center justify-center px-7 py-3.5 bg-primary text-surface-canvas font-sans text-xs uppercase tracking-[0.24em] font-medium hover:bg-gold-light transition-all"
+                className="w-full inline-flex items-center justify-center px-6 py-3 bg-primary text-surface-canvas font-sans text-xs uppercase tracking-[0.24em] font-medium hover:bg-gold-light transition-all"
               >
                 Tarih Ayırtın
               </Link>

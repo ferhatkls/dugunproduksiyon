@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -10,8 +11,6 @@ import {
   MapPin,
   Calendar,
   Sparkles,
-  Camera,
-  Film,
   ArrowRight,
 } from "lucide-react";
 import { PortfolioItem } from "@/types/portfolio";
@@ -23,6 +22,11 @@ interface PortfolioLightboxProps {
 
 export function PortfolioLightbox({ item, onClose }: PortfolioLightboxProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Reset index when item changes
   useEffect(() => {
@@ -32,11 +36,12 @@ export function PortfolioLightbox({ item, onClose }: PortfolioLightboxProps) {
   }, [item]);
 
   // Unified image list: gallery items or fallback to cover
-  const images = item?.gallery && item.gallery.length > 0
-    ? item.gallery
-    : item
-    ? [{ url: item.coverImage, caption: item.title }]
-    : [];
+  const images =
+    item?.gallery && item.gallery.length > 0
+      ? item.gallery
+      : item
+      ? [{ url: item.coverImage, caption: item.title }]
+      : [];
 
   const handleNext = useCallback(() => {
     if (images.length === 0) return;
@@ -71,38 +76,39 @@ export function PortfolioLightbox({ item, onClose }: PortfolioLightboxProps) {
     };
   }, [item, handleNext, handlePrev, onClose]);
 
-  if (!item) return null;
+  if (!mounted || !item) return null;
 
   const currentImage = images[currentIndex] || images[0];
 
-  return (
+  // Render directly into document.body to break out of any parent stacking context
+  return createPortal(
     <AnimatePresence>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.25 }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-surface-canvas/95 backdrop-blur-2xl p-3 sm:p-6 md:p-8"
+        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 backdrop-blur-2xl p-3 sm:p-6 md:p-8 lg:p-10"
         onClick={(e) => {
           if (e.target === e.currentTarget) {
             onClose();
           }
         }}
       >
-        {/* Main Lightbox Frame */}
+        {/* Main Lightbox Frame - Strictly Centered with generous breathing space above and below */}
         <motion.div
           initial={{ scale: 0.96, opacity: 0, y: 15 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.96, opacity: 0, y: 15 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-7xl max-h-[96vh] flex flex-col bg-surface-elevated border border-border-hairline shadow-[0_25px_70px_rgba(0,0,0,0.95)] overflow-hidden"
+          className="relative w-full max-w-6xl h-full max-h-[86vh] sm:max-h-[88vh] flex flex-col bg-surface-elevated border border-border-hairline shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden my-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Top Bar */}
-          <div className="flex items-center justify-between px-5 sm:px-8 py-4 border-b border-border-hairline bg-surface-canvas/90 shrink-0">
+          {/* Top Bar (Header) - Completely visible, never covered by page header */}
+          <div className="flex items-center justify-between px-5 sm:px-8 py-3.5 sm:py-4 border-b border-border-hairline bg-surface-canvas/98 shrink-0 z-20">
             <div className="space-y-1 pr-4">
-              <div className="flex flex-wrap items-center gap-3 text-[10px] sm:text-xs font-sans uppercase tracking-[0.22em] text-primary">
-                <span className="flex items-center gap-1 font-medium">
+              <div className="flex flex-wrap items-center gap-2.5 text-[10px] sm:text-xs font-sans uppercase tracking-[0.24em] text-primary">
+                <span className="flex items-center gap-1.5 font-medium">
                   <MapPin className="w-3.5 h-3.5" />
                   {item.location}
                 </span>
@@ -126,31 +132,31 @@ export function PortfolioLightbox({ item, onClose }: PortfolioLightboxProps) {
                 </div>
               )}
 
-              {/* Close Button */}
+              {/* Prominent Close Button */}
               <button
                 onClick={onClose}
                 aria-label="Kapat"
-                className="p-2 sm:p-2.5 text-cream-muted hover:text-primary hover:bg-surface-elevated border border-border-hairline transition-colors flex items-center gap-1.5 text-xs uppercase tracking-widest font-sans"
+                className="px-3 py-1.5 sm:px-4 sm:py-2 text-cream-muted hover:text-primary hover:bg-surface-elevated border border-border-hairline hover:border-primary/60 transition-colors flex items-center gap-1.5 text-xs uppercase tracking-widest font-sans bg-surface-canvas"
               >
-                <X className="w-5 h-5 text-current" />
-                <span className="hidden sm:inline">Kapat</span>
+                <X className="w-4 h-4 text-primary" />
+                <span>Kapat</span>
               </button>
             </div>
           </div>
 
-          {/* Central Image Stage */}
-          <div className="relative flex-1 min-h-[320px] sm:min-h-[440px] md:min-h-[520px] lg:min-h-[580px] bg-black/60 flex items-center justify-center overflow-hidden">
+          {/* Central Image Stage - Flex-1 with min-h-0 so it adapts to remaining space */}
+          <div className="relative flex-1 min-h-0 w-full bg-black/80 flex items-center justify-center overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentIndex}
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.3 }}
-                className="relative w-full h-full flex items-center justify-center p-2 sm:p-4"
+                transition={{ duration: 0.25 }}
+                className="relative w-full h-full p-2 sm:p-4 flex items-center justify-center"
               >
                 {currentImage?.url && (
-                  <div className="relative w-full h-full max-h-[64vh] aspect-[16/10]">
+                  <div className="relative w-full h-full flex items-center justify-center">
                     <Image
                       src={currentImage.url}
                       alt={currentImage.caption || item.title}
@@ -170,41 +176,39 @@ export function PortfolioLightbox({ item, onClose }: PortfolioLightboxProps) {
                 <button
                   onClick={handlePrev}
                   aria-label="Önceki Fotoğraf"
-                  className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 sm:p-3.5 bg-surface-canvas/80 hover:bg-surface-canvas border border-border-hairline hover:border-primary text-cream-muted hover:text-primary transition-all duration-200 backdrop-blur-md z-20 group"
+                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 bg-surface-canvas/80 hover:bg-surface-canvas border border-border-hairline hover:border-primary text-cream-muted hover:text-primary transition-all duration-200 backdrop-blur-md z-30 group"
                 >
                   <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:-translate-x-0.5" />
                 </button>
                 <button
                   onClick={handleNext}
                   aria-label="Sonraki Fotoğraf"
-                  className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 sm:p-3.5 bg-surface-canvas/80 hover:bg-surface-canvas border border-border-hairline hover:border-primary text-cream-muted hover:text-primary transition-all duration-200 backdrop-blur-md z-20 group"
+                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 bg-surface-canvas/80 hover:bg-surface-canvas border border-border-hairline hover:border-primary text-cream-muted hover:text-primary transition-all duration-200 backdrop-blur-md z-30 group"
                 >
                   <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:translate-x-0.5" />
                 </button>
               </>
             )}
-
-            {/* Caption Overlay */}
-            {currentImage?.caption && (
-              <div className="absolute bottom-3 left-4 right-4 sm:left-6 sm:right-6 pointer-events-none z-10 flex justify-center">
-                <div className="px-4 py-2 bg-surface-canvas/90 backdrop-blur-md border border-border-hairline max-w-xl text-center">
-                  <p className="font-sans text-xs sm:text-sm text-cream-soft font-light">
-                    {currentImage.caption}
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* Bottom Bar: Thumbnail Strip & Project Meta */}
-          <div className="px-5 sm:px-8 py-4 border-t border-border-hairline bg-surface-canvas/95 flex flex-col md:flex-row items-center justify-between gap-4 shrink-0">
+          {/* Clean Dedicated Caption Strip */}
+          {currentImage?.caption && (
+            <div className="px-4 py-2 border-t border-border-hairline/60 bg-surface-canvas/95 text-center shrink-0 z-20">
+              <p className="font-sans text-xs sm:text-sm text-cream-soft font-light line-clamp-1">
+                {currentImage.caption}
+              </p>
+            </div>
+          )}
+
+          {/* Bottom Bar: Thumbnail Strip & Project Meta / CTA */}
+          <div className="px-4 sm:px-6 py-2.5 sm:py-3 border-t border-border-hairline bg-surface-canvas/98 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 z-20">
             {/* Thumbnails */}
-            <div className="flex items-center gap-2.5 overflow-x-auto max-w-full pb-1 md:pb-0">
+            <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-1 sm:pb-0">
               {images.map((img, idx) => (
                 <button
                   key={idx}
                   onClick={() => setCurrentIndex(idx)}
-                  className={`relative w-14 h-10 sm:w-16 sm:h-12 overflow-hidden border transition-all shrink-0 ${
+                  className={`relative w-12 h-8 sm:w-14 sm:h-10 overflow-hidden border transition-all shrink-0 ${
                     currentIndex === idx
                       ? "border-primary ring-1 ring-primary scale-105"
                       : "border-border-hairline opacity-60 hover:opacity-100"
@@ -222,14 +226,14 @@ export function PortfolioLightbox({ item, onClose }: PortfolioLightboxProps) {
             </div>
 
             {/* Meta & CTA */}
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-sans">
-              <div className="hidden lg:flex items-center gap-4 text-cream-muted">
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-5 text-xs font-sans w-full sm:w-auto">
+              <div className="hidden md:flex items-center gap-3 text-cream-muted text-[11px]">
                 <span className="flex items-center gap-1.5 text-secondary">
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3 h-3" />
                   {item.format}
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-primary" />
+                <span className="flex items-center gap-1">
+                  <Calendar className="w-3 h-3 text-primary" />
                   {item.date}
                 </span>
               </div>
@@ -237,15 +241,16 @@ export function PortfolioLightbox({ item, onClose }: PortfolioLightboxProps) {
               <a
                 href="/iletisim#rezervasyon-formu"
                 onClick={onClose}
-                className="btn-shimmer px-5 py-2.5 bg-primary text-surface-canvas font-sans text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-gold-light transition-all flex items-center gap-2 shrink-0"
+                className="btn-shimmer w-full sm:w-auto text-center px-4 py-2 bg-primary text-surface-canvas font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-gold-light transition-all flex items-center justify-center gap-1.5 shrink-0"
               >
-                <span>Benzer Çekim İçin Teklif Alın</span>
+                <span>Teklif Alın</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
         </motion.div>
       </motion.div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
