@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    background-color: #0b0c0e;
+  }
+  
+  body {
+    background-color: #0b0c0e;
+    color: #e3e2e5;
+    font-family: var(--font-jakarta), sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #d4af37;
+    color: #0b0c0e;
+  }
+
+  /* Sharp architectural frames per design system */
+  *, ::before, ::after {
+    border-radius: 0;
+  }
+}
+
+/* Luxury Shimmer Button Effect */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(60deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-100%);
+  transition: transform 0.75s ease-in-out;
+  pointer-events: none;
+}
+.btn-shimmer:hover::after {
+  transform: translateX(100%);
+}
+
+/* Ambient Cursor Spotlight */
+#cursor-spotlight {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: radial-gradient(650px circle at var(--mouse-x, 50vw) var(--mouse-y, 30vh), rgba(212, 175, 55, 0.045), transparent 75%);
+  mix-blend-mode: screen;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes goldPulseBadge {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 202, 80, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(242, 202, 80, 0); }
+}
+
+.pulse-atelier-badge {
+  animation: goldPulseBadge 3s infinite ease-in-out;
+}
+
+/* Full-viewport background transparency so the fixed particle canvas is visible throughout all sections */
+main section.bg-surface-canvas,
+main div.bg-surface-canvas,
+section.bg-surface-canvas {
+  background-color: transparent !important;
+}
+
+/* Footer solid masking layer to guarantee pristine readability at page bottom */
+footer {
+  position: relative;
+  z-index: 20;
+  background-color: #0b0c0e !important;
+}
+
+#cinematic-particle-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
